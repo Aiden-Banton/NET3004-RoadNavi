@@ -54,6 +54,11 @@ public class network {
         // Getter methods:
         public int getNid(){ return this.nid; }
         public ArrayList<road> getAdj(){ return new ArrayList<>(adjList); }
+
+        @Override
+        public String toString() {
+            return this.nid;
+        }
     }
 
 
@@ -83,6 +88,13 @@ public class network {
         // Getter methods:
         public int getMetric(){ return metric; }
         public node getDst(){ return dst; }
+        
+        @Override
+        public String toString() {
+            // I'll use this later cuz i think it's stylish but it should be the main toString()
+            // return "-" + this.metric + "-> [" + this.dst + "]";
+            return this.dst + ":[" + this.metric + "]";
+        }
     }
     
 
@@ -92,11 +104,6 @@ public class network {
     // Generic constructor, for initializing an empty graph:
     public network() {
         netmap = new HashMap<>();
-    }
-
-    // Copy constructor:
-    public network(network toCopy){
-        netmap = new HashMap<>(toCopy.netmap);
     }
 
     // Method to add a node to the map:
@@ -152,7 +159,25 @@ public class network {
         }
     }
 
+    // Method to print a node and its adjacencies:
+    public void printMap(){
+        for ( node current : this.netmap ){
+            System.out.println("Node ")
+        }
+        // Source - https://stackoverflow.com/a/1358519␍
+        // Posted by erickson, modified by community. See post 'Timeline' for change history␍
+        // Retrieved 2026-12-03, License - CC BY-SA 2.5␍
+␍
+        System.out.printf("%7s %-10s %-7s %-6s %-6s%", "Node ID", "Link Count", "Connected to...");
+        System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 5, 1000F, 20000F, 1000, 1250);
+        System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 6, 300F, 700F, 200, 950);
+
+    }
+
     public static void main(String[] args){
         System.out.println("It compiled!");
+        
+
+
     }
 }

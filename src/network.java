@@ -109,7 +109,7 @@ public class network {
     // Method to add a node to the map:
     public boolean addNode(int nid){
         if ( netmap.containsKey(nid) ){
-            System.out.println("Node ID provided to addNode() is already in use.");
+            System.out.println("ADDNODE: Node ID provided to addNode() is already in use.");
             return false;
         }
         else {
@@ -128,11 +128,12 @@ public class network {
                 if (current.rmvRoad(nid)){ rmvCount++; }
             }
             System.out.println("RMVNODE: " + rmvCount + " connections to node " + nid 
-                                        + " have been removed from other nodes.");
+                                        + " have been removed from other nodes.\n");
             return true;
         }
         else { 
-            System.out.println("RMVNODE: Node ID provided to rmvNode() not found in network, not removed.");
+            System.out.println("RMVNODE: Node ID provided to rmvNode() not found " 
+                             + "in network, not removed.\n");
             return false; 
         }
     }
@@ -148,19 +149,113 @@ public class network {
                 return true;
             }
             else {
-                System.out.println("Metric provided to connect() is 0-valued or negative.");
+                System.out.println("CONNECT: Metric provided to connect() is 0-valued or negative.\n");
                 return false;
             }
         }
         else { 
-            System.out.println("One or more nodes provided to connect() are not in the network."
-                             + "Please add them before connecting.");
+            System.out.println("CONNECT: One or more nodes provided to connect()" 
+                             + "are not in the network. Please add them before connecting.\n");
             return false;
+        }
+    }
+
+    // Method to disconnect two nodes:
+    public boolean disconnect(int srcID, int dstID, boolean bidirectional){
+        if (netmap.containsKey(srcID) && netmap.containsKey(dstID)){
+            if ( bidirectional ) {
+                int removed = 0;
+                if (netmap.get(srcID).rmvRoad(dstID)){
+                    System.out.println("DISCONNECT: Road [)" + srcID + "]-->[" 
+                                        + dstID + "] successfully removed.");
+                    removed++;
+                }
+                else {
+                    System.out.println("DISCONNECT: Road [)" + srcID + "]-->[" 
+                                        + dstID + "] not found, not removed.");
+                }
+                if (netmap.get(dstID).rmvRoad(srcID)){
+                    System.out.println("DISCONNECT: Road [)" + dstID + "]-->[" 
+                                        + srcID + "] successfully removed.");
+                    removed++;
+                }
+                else {
+                    System.out.println("DISCONNECT: Road [)" + dstID + "]-->[" 
+                                        + srcID + "] not found, not removed.");
+                }
+                if ( removed == 1 ){
+                    System.out.println("DISCONNECT: Bidirectional flag set, but only " 
+                            + "unidirectional road exists. Existing road removed.\n");
+                }
+                return true;
+            }
+            else {
+                if (netmap.get(srcID).rmvRoad(dstID)){
+                    System.out.println("DISCONNECT: Road [)" + srcID + "]-->[" 
+                                        + dstID + "] successfully removed.\n");
+                    return true;
+                }
+                else {
+                    System.out.println("DISCONNECT: Road [)" + srcID + "]-->[" 
+                                        + dstID + "] not found, not removed.\n");
+                    return false;
+                }
+            }
+        }
+        else { 
+            System.out.println("DISCONNECT: One or more nodes provided to disconnect() " 
+                             + "were not found in the network." + "\n"
+                             + "If they were previously removed, they do not need to be disconnected.");
+            return false;
+        }
+    }
+
+    // BFS, used to find all nodes that are reachable from a given starting node:
+    public List<Integer> bfsReachable(int startNode){
+        Queue<Integer> queue = new LinkedList<>();
+        Set<Integer> visited = new HashSet<>();
+        List<Integer> reachableNodes = new ArrayList<>();
+
+        queue.add(startNode);
+
+        while (!queue.isEmpty()){
+            int current = queue.poll();
+            visited.add(current);
+            reachableNodes.add(current);
+            for ( road idx : netmap.get(current).getAdj() ){
+                    int currentDstID = idx.getDst().getNid();
+                if ( !visited.contains(currentDstID)){
+                    visited.add(currentDstID);
+                    queue.add(currentDstID);
+                }
+            }
+        }
+        return reachableNodes;
+    }
+
+    // DFS, used to find all nodes that are reachable from a given starting node:
+    public List<Integer> dfsReachable(int startNode){
+        List<Integer> reachableNodes = new ArrayList<>();
+        Set<Integer> visited = new HashSet<>();
+
+        dfsVisit(startNode, visited, reachableNodes);
+
+        return reachableNodes;
+    }
+
+    private void dfsVisit(int nid, Set<Integer> visited, List<Integer> reachableNodes){
+        visited.add(nid);
+        reachableNodes.add(nid);
+        for ( road toNeighbour : netmap.get(nid).getAdj() ){
+            if ( !visited.contains(toNeighbour.getDst().getNid()) ){
+                dfsVisit(toNeighbour.getDst().getNid(), visited, reachableNodes);
+            }
         }
     }
 
     // Method to print a node and its adjacencies:
     public void printMap(){
+
         // Source - https://stackoverflow.com/a/1358519␍
         // Posted by erickson, modified by community. See post 'Timeline' for change history␍
         // Retrieved 2026-12-03, License - CC BY-SA 2.5␍
@@ -212,7 +307,27 @@ public class network {
 
         testnet.printMap();
 
-        testnet.rmvNode(5);
+        // See if removal works with connections:
+        // testnet.rmvNode(5);
+        // testnet.printMap();
+        
+        // See if my disconnect method works properly when bidirectional flag is set unnecessarily:
+        // testnet.disconnect(2, 3, false);
+        // testnet.disconnect(2, 3, true);
+        // testnet.printMap();
+
+        // See if my disconnect method handles non-existent nodes properly:
+        // testnet.rmvNode(8);
+        // testnet.disconnect(7, 8, false);
+        // testnet.printMap();
+
+        // See if my DFS reachability method works:
+        // System.out.println(testnet.dfsReachable(2));
+        // System.out.println(testnet.dfsReachable(8));
+
+        // See if my BFS reachability method works:
+        System.out.println(testnet.bfsReachable(4));
+        System.out.println(testnet.bfsReachable(7));
 
         testnet.printMap();
     }

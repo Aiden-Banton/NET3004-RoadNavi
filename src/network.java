@@ -57,7 +57,8 @@ public class network {
 
         @Override
         public String toString() {
-            return this.nid;
+            return new Integer(nid).toString();
+            
         }
     }
 
@@ -161,13 +162,10 @@ public class network {
 
     // Method to print a node and its adjacencies:
     public void printMap(){
-        for ( node current : this.netmap ){
-            System.out.println("Node ")
-        }
         // Source - https://stackoverflow.com/a/1358519␍
         // Posted by erickson, modified by community. See post 'Timeline' for change history␍
         // Retrieved 2026-12-03, License - CC BY-SA 2.5␍
-␍
+
         System.out.printf("%7s %-10s %-7s %-6s %-6s%", "Node ID", "Link Count", "Connected to...");
         System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 5, 1000F, 20000F, 1000, 1250);
         System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 6, 300F, 700F, 200, 950);

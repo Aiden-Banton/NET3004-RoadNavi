@@ -1,0 +1,4 @@
+*.nix
+*.lock
+.envrc
+.direnv/

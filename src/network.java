@@ -1,0 +1,158 @@
+//
+//
+// This is Sylvie's awesome road navigation system.
+//
+//
+
+
+import java.util.Queue;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.lang.IllegalArgumentException;
+
+public class network {
+
+
+    // Node class, these objects will represent the intersections:
+    private static class node {
+        int nid = -1;
+        List<road> adjList;
+
+        // Constructor, accepts a node ID for initialization:
+        public node(int nid) { 
+            this.nid = nid;
+            adjList = new ArrayList<>();
+        }
+
+        // Method for adding an edge to the node's adjacency list:
+        public boolean addRoad(int metric, node destination){
+            try { adjList.add(new road(metric, destination)); }
+            catch (IllegalArgumentException expt) { 
+                System.out.println("Exception caught: " + expt.getMessage());
+                return false;
+            }
+            return true;
+        }
+
+        // Method for removing an edge from the node's adjacency list:
+        public boolean rmvRoad(node destination){
+            for ( road current : adjList ){
+                if ( current.getDst() == destination ){
+                    adjList.remove(current);
+                    return true;
+                }
+            } 
+            System.out.println("Road not found, not removed.");
+            return false;
+        }
+
+        // Getter methods:
+        public int getNid(){ return this.nid; }
+        public ArrayList<road> getAdj(){ return new ArrayList<>(adjList); }
+    }
+
+
+    // Road Class, these objects will represent the edges/roads/links between intersections:
+    private static class road {
+        int metric = -1;
+        node dst;
+        
+        // Constructor, accepts and sets metric and destination node:
+        public road(int metric, node dst){ 
+            if ( metric > 0 ){
+                this.metric = metric;
+            }
+            else { 
+                throw new IllegalArgumentException(
+                "0-valued or negative metric provided to road constructor");
+            }
+            if ( dst != null ){
+                this.dst = dst;
+            }
+            else { 
+                throw new IllegalArgumentException(
+                "null destination provided to road constructor"); 
+            }
+        }
+
+        // Getter methods:
+        public int getMetric(){ return metric; }
+        public node getDst(){ return dst; }
+    }
+    
+
+    // The HashMap that contains all of the nodes:
+    private Map<Integer, node> netmap;
+
+    // Generic constructor, for initializing an empty graph:
+    public network() {
+        netmap = new HashMap<>();
+    }
+
+    // Copy constructor:
+    public network(network toCopy){
+        netmap = new HashMap<>(toCopy.netmap);
+    }
+
+    // Method to add a node to the map:
+    public boolean addNode(int nid){
+        if ( netmap.containsKey(nid) ){
+            System.out.println("Node ID provided to addNode() is already in use.");
+            return false;
+        }
+        else {
+            netmap.put(nid, new node(nid));
+            return true;
+        }
+    }
+
+    // Method to remove a node from the map:
+    public boolean rmvNode(int nid){
+        if ( netmap.containsKey(nid) ){
+            netmap.remove(nid);
+            for ( node current : netmap.values() ){
+                ArrayList<road> currentAdj = current.getAdj();
+                for ( road currentRoad : currentAdj ) {
+                    if ( currentRoad.getDst().getNid() == nid ) {
+                        currentAdj.remove(currentRoad);
+                    }
+                }
+            }
+            return true;
+        }
+        else { 
+            System.out.println("Node ID provided to rmvNode() not found in network, not removed.");
+            return false; 
+        }
+    }
+
+    // Method to connect two nodes:
+    public boolean connect(int srcID, int dstID, int metric, boolean bidirectional){
+        if (netmap.containsKey(srcID) && netmap.containsKey(dstID)){
+            if ( metric > 0 ){
+                netmap.get(srcID).addRoad(metric, netmap.get(dstID));
+                if (bidirectional){
+                    netmap.get(dstID).addRoad(metric, netmap.get(srcID));
+                }
+                return true;
+            }
+            else {
+                System.out.println("Metric provided to connect() is 0-valued or negative.");
+                return false;
+            }
+        }
+        else { 
+            System.out.println("One or more nodes provided to connect() are not in the network. Please add them before connecting.");
+            return false;
+        }
+    }
+
+    public static void main(String[] args){
+        System.out.println("It compiled!");
+    }
+}

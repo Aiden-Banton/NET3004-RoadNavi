@@ -57,7 +57,7 @@ public class network {
 
         @Override
         public String toString() {
-            return new Integer(nid).toString();
+            return Integer.toString(nid);
             
         }
     }
@@ -166,16 +166,48 @@ public class network {
         // Posted by erickson, modified by community. See post 'Timeline' for change history␍
         // Retrieved 2026-12-03, License - CC BY-SA 2.5␍
 
-        System.out.printf("%7s %-10s %-7s %-6s %-6s%", "Node ID", "Link Count", "Connected to...");
-        System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 5, 1000F, 20000F, 1000, 1250);
-        System.out.printf("%1d  %7.2f   %7.1f   %4dms   %4dms%n", 6, 300F, 700F, 200, 950);
-
+        System.out.printf("%n+---------+------------+---------------+");
+        System.out.printf("%n| %-7s | %-10s | %-15s", "Node ID", "Link Count", "Connected to...");
+        System.out.printf("%n|---------+------------+---------------+");
+        for ( node current : netmap.values() ){
+            System.out.printf("%n|  %-6s |  %-9d | %s", current, current.getAdj().size(), current.getAdj());
+        }
+        System.out.printf("%n|---------+------------+---------------+");
     }
 
     public static void main(String[] args){
         System.out.println("It compiled!");
         
+        // Initialize the network:
+        network testnet = new network();
 
+        testnet.addNode(1);
+        testnet.addNode(2);
+        testnet.addNode(3);
+        testnet.addNode(4);
+        testnet.addNode(5);
+        testnet.addNode(6);
+        testnet.addNode(7);
+        testnet.addNode(8);
+        /*
+        // See if duplicate detection works:
+        testnet.addNode(2);
+        // See if removal works:
+        testnet.rmvNode(3);
+        testnet.rmvNode(3);
+        testnet.addNode(3);
+        */
+       
+        // Connect the nodes:
+        testnet.connect(1, 2, 3, true);
+        testnet.connect(1, 5, 6, true);
+        testnet.connect(2, 5, 4, true);
+        testnet.connect(2, 3, 4, true);
+        testnet.connect(3, 4, 5, false);
+        testnet.connect(5, 6, 2, true);
+        testnet.connect(4, 6, 3, true);
+        testnet.connect(7, 8, 2, true);
 
+        testnet.printMap();
     }
 }

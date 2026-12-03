@@ -13,6 +13,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.PriorityQueue;
+import java.util.Comparator;
 import java.lang.IllegalArgumentException;
 
 public class network {
@@ -269,16 +271,59 @@ public class network {
                 uniqueSegments.add(segment);
             }
         }
-        /*
-        for ( int idx = 0; idx < segments.size(); idx++ ){
-            if ( !hashes.contains(segments.get(idx).hashCode()) ){
-                hashes.add(segments.get(idx).hashCode());
-            }
-            else { segments.remove(idx); }
-        }
-        */
-
         return uniqueSegments;
+    }
+
+    // Dijkstra's algorithm, for finding the shortest path between two nodes:
+    public List<Integer> route(int srcID, int dstID){
+        Map<Integer, Integer> distance = new HashMap<>();
+        Map<Integer, Integer> previous = new HashMap<>();
+        for ( node current : netmap.values() ){
+            distance.put(current.getNid(), 999999);
+            previous.put(current.getNid(), null);
+        }
+
+        distance.remove(srcID);
+        distance.put(srcID, 0);
+        
+        PriorityQueue<Integer> pQueue = new PriorityQueue<>(new Comparator<Integer>(){
+            public int compare( Integer a, Integer b ){ return distance.get(a) - distance.get(b); }
+        });
+        
+        for ( int nid : distance.keySet() ){
+            pQueue.add(nid);
+        }
+
+        while ( !pQueue.isEmpty() ){
+            Set<Integer> visited = new HashSet<>();
+
+            int currentNid = pQueue.poll();
+            node currentNode = netmap.get(currentNid);
+            List<road> currentNeighbours = currentNode.getAdj();
+            
+            for ( road current : currentNeighbours ){
+                int neighbourNid = current.getDst().getNid();
+                if ( !visited.contains(neighbourNid) ){
+                    visited.add(neighbourNid);
+                    if ( distance.get(neighbourNid) > distance.get(currentNid) + current.getMetric() ){
+                        distance.remove(neighbourNid);
+                        distance.put(neighbourNid, distance.get(currentNid) + current.getMetric());
+                        previous.remove(neighbourNid);
+                        previous.put(neighbourNid, currentNid);
+                    } 
+                }
+            }
+        }
+
+        List<Integer> finalRoute = new LinkedList<>();
+
+        int current = dstID;
+        while ( current != srcID ){
+            finalRoute.addFirst( current );
+            current = previous.get(current);
+        }
+
+        return finalRoute;
     }
 
     // Method to print a node and its adjacencies:
@@ -350,16 +395,18 @@ public class network {
         // testnet.printMap();
 
         // See if my DFS reachability method works:
-        System.out.println(testnet.dfsReachable(2));
-        System.out.println(testnet.dfsReachable(8));
+        // System.out.println(testnet.dfsReachable(2));
+        // System.out.println(testnet.dfsReachable(8));
 
         // See if my BFS reachability method works:
-        System.out.println(testnet.bfsReachable(4));
-        System.out.println(testnet.bfsReachable(7));
+        // System.out.println(testnet.bfsReachable(4));
+        // System.out.println(testnet.bfsReachable(7));
 
         // See if my disconnected segment detection method works:
-        System.out.println(testnet.detectDisconnected());
+        // System.out.println(testnet.detectDisconnected());
         
+        // See if my Dijkstra's algorithm is implemented correctly:
+        System.out.println(testnet.route(4, 3));
 
         testnet.printMap();
     }

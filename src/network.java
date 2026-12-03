@@ -234,16 +234,16 @@ public class network {
     }
 
     // DFS, used to find all nodes that are reachable from a given starting node:
-    public List<Integer> dfsReachable(int startNode){
-        List<Integer> reachableNodes = new ArrayList<>();
+    public Set<Integer> dfsReachable(int startNode){
         Set<Integer> visited = new HashSet<>();
+        Set<Integer> reachableNodes = new HashSet<>();
 
         dfsVisit(startNode, visited, reachableNodes);
 
         return reachableNodes;
     }
 
-    private void dfsVisit(int nid, Set<Integer> visited, List<Integer> reachableNodes){
+    private void dfsVisit(int nid, Set<Integer> visited, Set<Integer> reachableNodes){
         visited.add(nid);
         reachableNodes.add(nid);
         for ( road toNeighbour : netmap.get(nid).getAdj() ){
@@ -251,6 +251,34 @@ public class network {
                 dfsVisit(toNeighbour.getDst().getNid(), visited, reachableNodes);
             }
         }
+    }
+
+    // Method to display all disjointed segments of the network, using BFS:
+    public List<Set<Integer>> detectDisconnected(){
+        List<Set<Integer>> segments = new ArrayList<>();
+        for ( node current : netmap.values() ){
+            segments.add(dfsReachable(current.getNid()));
+        }
+        
+        Set<Integer> hashes = new HashSet<>();
+        List<Set<Integer>> uniqueSegments = new ArrayList<>();
+
+        for ( Set<Integer> segment : segments ){
+            if ( !hashes.contains(segment.hashCode()) ){
+                hashes.add(segment.hashCode());
+                uniqueSegments.add(segment);
+            }
+        }
+        /*
+        for ( int idx = 0; idx < segments.size(); idx++ ){
+            if ( !hashes.contains(segments.get(idx).hashCode()) ){
+                hashes.add(segments.get(idx).hashCode());
+            }
+            else { segments.remove(idx); }
+        }
+        */
+
+        return uniqueSegments;
     }
 
     // Method to print a node and its adjacencies:
@@ -322,12 +350,16 @@ public class network {
         // testnet.printMap();
 
         // See if my DFS reachability method works:
-        // System.out.println(testnet.dfsReachable(2));
-        // System.out.println(testnet.dfsReachable(8));
+        System.out.println(testnet.dfsReachable(2));
+        System.out.println(testnet.dfsReachable(8));
 
         // See if my BFS reachability method works:
         System.out.println(testnet.bfsReachable(4));
         System.out.println(testnet.bfsReachable(7));
+
+        // See if my disconnected segment detection method works:
+        System.out.println(testnet.detectDisconnected());
+        
 
         testnet.printMap();
     }

@@ -342,7 +342,7 @@ public class network {
                                                      current.getAdj());
         }
         System.out.printf("%n+---------+----------------+-----------------------+");
-        System.out.printf("%n%-10s| total: [destination:(metric)]%n%n", "");
+        System.out.printf("%n%-10s| total: [destination:(metric), ...]%n%n", "");
     }
 
     public static void main(String[] args){

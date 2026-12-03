@@ -40,14 +40,13 @@ public class network {
         }
 
         // Method for removing an edge from the node's adjacency list:
-        public boolean rmvRoad(node destination){
+        public boolean rmvRoad(int destinationNid){
             for ( road current : adjList ){
-                if ( current.getDst() == destination ){
+                if ( current.getDst().getNid() == destinationNid ){
                     adjList.remove(current);
                     return true;
                 }
             } 
-            System.out.println("Road not found, not removed.");
             return false;
         }
 
@@ -94,7 +93,7 @@ public class network {
         public String toString() {
             // I'll use this later cuz i think it's stylish but it should be the main toString()
             // return "-" + this.metric + "-> [" + this.dst + "]";
-            return this.dst + ":[" + this.metric + "]";
+            return this.dst + ":(" + this.metric + ")";
         }
     }
     
@@ -123,18 +122,17 @@ public class network {
     public boolean rmvNode(int nid){
         if ( netmap.containsKey(nid) ){
             netmap.remove(nid);
+            System.out.println("RMVNODE: Node " + nid + " removed from netmap.");
+            int rmvCount = 0;
             for ( node current : netmap.values() ){
-                ArrayList<road> currentAdj = current.getAdj();
-                for ( road currentRoad : currentAdj ) {
-                    if ( currentRoad.getDst().getNid() == nid ) {
-                        currentAdj.remove(currentRoad);
-                    }
-                }
+                if (current.rmvRoad(nid)){ rmvCount++; }
             }
+            System.out.println("RMVNODE: " + rmvCount + " connections to node " + nid 
+                                        + " have been removed from other nodes.");
             return true;
         }
         else { 
-            System.out.println("Node ID provided to rmvNode() not found in network, not removed.");
+            System.out.println("RMVNODE: Node ID provided to rmvNode() not found in network, not removed.");
             return false; 
         }
     }
@@ -155,7 +153,8 @@ public class network {
             }
         }
         else { 
-            System.out.println("One or more nodes provided to connect() are not in the network. Please add them before connecting.");
+            System.out.println("One or more nodes provided to connect() are not in the network."
+                             + "Please add them before connecting.");
             return false;
         }
     }
@@ -166,13 +165,16 @@ public class network {
         // Posted by erickson, modified by community. See post 'Timeline' for change history␍
         // Retrieved 2026-12-03, License - CC BY-SA 2.5␍
 
-        System.out.printf("%n+---------+------------+---------------+");
-        System.out.printf("%n| %-7s | %-10s | %-15s", "Node ID", "Link Count", "Connected to...");
-        System.out.printf("%n|---------+------------+---------------+");
+        System.out.printf("%n+---------+----------------+");
+        System.out.printf("%n| %-7s | %-14s |", "Node ID", "Outgoing Roads");
+        System.out.printf("%n+---------+----------------+-----------------------+");
         for ( node current : netmap.values() ){
-            System.out.printf("%n|  %-6s |  %-9d | %s", current, current.getAdj().size(), current.getAdj());
+            System.out.printf("%n| %5s   | %-3s %s", current, 
+                                                     Integer.toString(current.getAdj().size()) + ":",
+                                                     current.getAdj());
         }
-        System.out.printf("%n|---------+------------+---------------+");
+        System.out.printf("%n+---------+----------------+-----------------------+");
+        System.out.printf("%n%-10s| total: [destination:(metric)]%n%n", "");
     }
 
     public static void main(String[] args){
@@ -207,6 +209,10 @@ public class network {
         testnet.connect(5, 6, 2, true);
         testnet.connect(4, 6, 3, true);
         testnet.connect(7, 8, 2, true);
+
+        testnet.printMap();
+
+        testnet.rmvNode(5);
 
         testnet.printMap();
     }

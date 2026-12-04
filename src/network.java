@@ -346,68 +346,99 @@ public class network {
     }
 
     public static void main(String[] args){
-        System.out.println("It compiled!");
-        
-        // Initialize the network:
-        network testnet = new network();
+        network net = new network();
+        java.util.Scanner input = new java.util.Scanner(System.in);
+        int choice = -1;
 
-        testnet.addNode(1);
-        testnet.addNode(2);
-        testnet.addNode(3);
-        testnet.addNode(4);
-        testnet.addNode(5);
-        testnet.addNode(6);
-        testnet.addNode(7);
-        testnet.addNode(8);
-        /*
-        // See if duplicate detection works:
-        testnet.addNode(2);
-        // See if removal works:
-        testnet.rmvNode(3);
-        testnet.rmvNode(3);
-        testnet.addNode(3);
-        */
-       
-        // Connect the nodes:
-        testnet.connect(1, 2, 3, true);
-        testnet.connect(1, 5, 6, true);
-        testnet.connect(2, 5, 4, true);
-        testnet.connect(2, 3, 4, true);
-        testnet.connect(3, 4, 5, false);
-        testnet.connect(5, 6, 2, true);
-        testnet.connect(4, 6, 3, true);
-        testnet.connect(7, 8, 2, true);
+        System.out.println("Road Navigation System");
 
-        testnet.printMap();
+        while ( choice != 0 ) {
+            System.out.println("\n1. Add intersection");
+            System.out.println("2. Remove intersection");
+            System.out.println("3. Connect intersections");
+            System.out.println("4. Disconnect intersections");
+            System.out.println("5. Show map");
+            System.out.println("6. Reachable intersections (BFS)");
+            System.out.println("7. Reachable intersections (DFS)");
+            System.out.println("8. Find disconnected segments");
+            System.out.println("9. Shortest route");
+            System.out.println("0. Quit");
+            System.out.print("Choice: ");
 
-        // See if removal works with connections:
-        // testnet.rmvNode(5);
-        // testnet.printMap();
-        
-        // See if my disconnect method works properly when bidirectional flag is set unnecessarily:
-        // testnet.disconnect(2, 3, false);
-        // testnet.disconnect(2, 3, true);
-        // testnet.printMap();
+            try {
+                choice = input.nextInt();
 
-        // See if my disconnect method handles non-existent nodes properly:
-        // testnet.rmvNode(8);
-        // testnet.disconnect(7, 8, false);
-        // testnet.printMap();
-
-        // See if my DFS reachability method works:
-        // System.out.println(testnet.dfsReachable(2));
-        // System.out.println(testnet.dfsReachable(8));
-
-        // See if my BFS reachability method works:
-        // System.out.println(testnet.bfsReachable(4));
-        // System.out.println(testnet.bfsReachable(7));
-
-        // See if my disconnected segment detection method works:
-        // System.out.println(testnet.detectDisconnected());
-        
-        // See if my Dijkstra's algorithm is implemented correctly:
-        System.out.println(testnet.route(4, 3));
-
-        testnet.printMap();
+                if ( choice == 1 ){
+                    System.out.print("Node ID: ");
+                    net.addNode(input.nextInt());
+                }
+                else if ( choice == 2 ){
+                    System.out.print("Node ID: ");
+                    net.rmvNode(input.nextInt());
+                }
+                else if ( choice == 3 ){
+                    System.out.print("Source ID: ");
+                    int src = input.nextInt();
+                    System.out.print("Destination ID: ");
+                    int dst = input.nextInt();
+                    System.out.print("Metric: ");
+                    int metric = input.nextInt();
+                    System.out.print("Two-way road? (y/n): ");
+                    boolean bidirectional = input.next().equalsIgnoreCase("y");
+                    net.connect(src, dst, metric, bidirectional);
+                }
+                else if ( choice == 4 ){
+                    System.out.print("Source ID: ");
+                    int src = input.nextInt();
+                    System.out.print("Destination ID: ");
+                    int dst = input.nextInt();
+                    System.out.print("Both directions? (y/n): ");
+                    boolean bidirectional = input.next().equalsIgnoreCase("y");
+                    net.disconnect(src, dst, bidirectional);
+                }
+                else if ( choice == 5 ){
+                    net.printMap();
+                }
+                else if ( choice == 6 || choice == 7 ){
+                    System.out.print("Start ID: ");
+                    int start = input.nextInt();
+                    if ( !net.netmap.containsKey(start) ){
+                        System.out.println("Node " + start + " is not in the network.");
+                    }
+                    else if ( choice == 6 ){
+                        System.out.println("BFS reachable: " + net.bfsReachable(start));
+                    }
+                    else {
+                        System.out.println("DFS reachable: " + net.dfsReachable(start));
+                    }
+                }
+                else if ( choice == 8 ){
+                    System.out.println("Segments: " + net.detectDisconnected());
+                }
+                else if ( choice == 9 ){
+                    System.out.print("Source ID: ");
+                    int src = input.nextInt();
+                    System.out.print("Destination ID: ");
+                    int dst = input.nextInt();
+                    if ( !net.netmap.containsKey(src) || !net.netmap.containsKey(dst) ){
+                        System.out.println("One or both nodes are not in the network.");
+                    }
+                    else if ( !net.dfsReachable(src).contains(dst) ){
+                        System.out.println("No route from " + src + " to " + dst + ".");
+                    }
+                    else {
+                        System.out.println("Route: " + src + " " + net.route(src, dst));
+                    }
+                }
+                else if ( choice != 0 ){
+                    System.out.println("Invalid choice.");
+                }
+            }
+            catch (java.util.InputMismatchException expt) {
+                System.out.println("Please enter a number.");
+                input.nextLine();
+            }
+        }
+        input.close();
     }
 }

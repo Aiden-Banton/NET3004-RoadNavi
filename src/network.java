@@ -346,8 +346,17 @@ public class network {
     }
 
     public static void main(String[] args){
-        network net = new network();
-        java.util.Scanner input = new java.util.Scanner(System.in);
+        //network net = new network(); Removed for testing
+        network net = testData.build();
+
+        // Built this section to read from test files
+
+        java.io.InputStream in = System.in;
+        if ( args.length > 0 ){
+            try { in = new java.io.SequenceInputStream(new java.io.FileInputStream(args[0]), System.in); }
+            catch (java.io.FileNotFoundException expt) { System.out.println("Could not open " + args[0]); }
+        }
+        java.util.Scanner input = new java.util.Scanner(in);
         int choice = -1;
 
         System.out.println("Road Navigation System");

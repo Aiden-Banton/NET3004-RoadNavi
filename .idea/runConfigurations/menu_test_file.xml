@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="menu test (file)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="network" />
+    <module name="NET3004-RoadNavi" />
+    <option name="PROGRAM_PARAMETERS" value="tests/menu_test.txt" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
